@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seller Login — Oryx</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/oryx.css">
+  <style>
+    body { background: var(--ink); min-height: 100vh; display: flex; flex-direction: column; }
+
+    .seller-login-wrap {
+      flex: 1; display: flex; flex-direction: column;
+      max-width: 420px; margin: 0 auto;
+      padding: 0 20px 48px; width: 100%;
+    }
+
+    .seller-auth-top {
+      padding: 40px 0 32px; text-align: center;
+    }
+
+    .seller-back {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 600;
+      color: rgba(255,255,255,.5);
+      text-decoration: none; margin-bottom: 28px;
+      display: block; text-align: left;
+    }
+    .seller-back:hover { color: rgba(255,255,255,.8); }
+
+    .seller-auth-logo {
+      font-family: var(--font-serif);
+      font-size: 42px; font-weight: 700; font-style: italic;
+      color: white; letter-spacing: -1px;
+      display: block; margin-bottom: 6px;
+    }
+
+    .seller-auth-badge {
+      display: inline-block;
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.15);
+      color: rgba(255,255,255,.7);
+      font-size: 12px; font-weight: 600;
+      padding: 4px 14px; border-radius: var(--r-full);
+      letter-spacing: .04em;
+    }
+
+    .mode-toggle {
+      display: flex;
+      background: rgba(255,255,255,.08);
+      border-radius: var(--r-full);
+      padding: 4px;
+      margin-bottom: 24px;
+    }
+    .mode-btn {
+      flex: 1; padding: 10px;
+      border-radius: var(--r-full);
+      font-family: var(--font-sans); font-size: 14px; font-weight: 600;
+      border: none; cursor: pointer; transition: all .2s;
+      color: rgba(255,255,255,.5); background: transparent;
+    }
+    .mode-btn.active {
+      background: var(--terracotta);
+      color: white;
+    }
+
+    .auth-card {
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: var(--r-xl);
+      padding: 28px 24px;
+      margin-bottom: 16px;
+      animation: fadeUp .4s ease both;
+    }
+
+    .auth-card-title {
+      font-family: var(--font-serif);
+      font-size: 22px; font-weight: 700;
+      color: white; margin-bottom: 4px;
+    }
+    .auth-card-sub { font-size: 13px; color: rgba(255,255,255,.5); margin-bottom: 24px; }
+
+    .form-label {
+      display: block; font-size: 11px; font-weight: 700;
+      color: rgba(255,255,255,.4); margin-bottom: 5px;
+      text-transform: uppercase; letter-spacing: .05em;
+    }
+    .form-input {
+      width: 100%; padding: 12px 14px;
+      border: 1.5px solid rgba(255,255,255,.12);
+      border-radius: var(--r-md);
+      font-family: var(--font-sans); font-size: 15px;
+      color: white; background: rgba(255,255,255,.06);
+      outline: none; transition: all .15s;
+    }
+    .form-input:focus { border-color: var(--terracotta); box-shadow: 0 0 0 3px rgba(196,98,45,.20); }
+    .form-input::placeholder { color: rgba(255,255,255,.25); }
+    .form-group { margin-bottom: 14px; }
+
+    .pw-wrap { position: relative; }
+    .pw-toggle {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      color: rgba(255,255,255,.35); font-size: 13px; font-weight: 600;
+      font-family: var(--font-sans);
+    }
+
+    .submit-btn {
+      width: 100%; padding: 14px;
+      border-radius: var(--r-full);
+      background: var(--terracotta); color: white;
+      font-family: var(--font-sans); font-size: 15px; font-weight: 600;
+      border: none; cursor: pointer; transition: all .18s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin-top: 6px;
+      box-shadow: 0 4px 16px rgba(196,98,45,.35);
+    }
+    .submit-btn:hover { background: var(--terracotta-light); transform: translateY(-1px); }
+    .submit-btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+    .switch-link {
+      text-align: center; font-size: 13px;
+      color: rgba(255,255,255,.4); margin-top: 16px;
+    }
+    .switch-link a { color: var(--terracotta-light); font-weight: 700; text-decoration: none; cursor: pointer; }
+
+    .perks {
+      display: flex; flex-direction: column; gap: 10px;
+      margin-bottom: 24px;
+    }
+    .perk {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 13px; color: rgba(255,255,255,.6);
+    }
+    .perk-icon {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: rgba(255,255,255,.08);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; flex-shrink: 0;
+    }
+
+    .alert { padding: 12px 14px; border-radius: var(--r-md); font-size: 13px; font-weight: 500; margin-bottom: 14px; }
+    .alert-error { background: rgba(192,57,43,.15); color: #f1948a; border: 1px solid rgba(192,57,43,.3); }
+
+    .spinner { display:inline-block;width:16px;height:16px;border:2.5px solid rgba(255,255,255,.4);border-top-color:white;border-radius:50%;animation:spin .6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)} }
+  </style>
+</head>
+<body>
+
+<div class="seller-login-wrap">
+  <div style="padding-top:24px;">
+    <a href="/login" class="seller-back">
+      ← Back to customer login
+    </a>
+  </div>
+
+  <div class="seller-auth-top">
+    <span class="seller-auth-logo">Oryx</span>
+    <span class="seller-auth-badge">🏪 Seller Portal</span>
+  </div>
+
+  <div class="mode-toggle">
+    <button class="mode-btn active" id="btn-login" onclick="setMode('login')">Sign In</button>
+    <button class="mode-btn" id="btn-register" onclick="setMode('register')">New Shop</button>
+  </div>
+
+  <div class="auth-card">
+    <div id="form-error" style="display:none;" class="alert alert-error"></div>
+
+    <!-- LOGIN -->
+    <div id="login-form">
+      <div class="auth-card-title">Welcome back 👋</div>
+      <div class="auth-card-sub">Sign in to manage your shop</div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="l-email" type="email" placeholder="shop@email.com" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="pw-wrap">
+          <input class="form-input" id="l-password" type="password" placeholder="Your password" autocomplete="current-password">
+          <button class="pw-toggle" onclick="togglePw('l-password',this)">Show</button>
+        </div>
+      </div>
+      <button class="submit-btn" id="login-btn" onclick="login()">Sign In to Shop</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="register-form" style="display:none;">
+      <div class="auth-card-title">Start selling today ✨</div>
+      <div class="auth-card-sub">Create your free seller account</div>
+
+      <div class="perks">
+        <div class="perk"><div class="perk-icon">🔗</div>Get a shareable product link instantly</div>
+        <div class="perk"><div class="perk-icon">💳</div>Accept payments via UPI, cards & wallets</div>
+        <div class="perk"><div class="perk-icon">📦</div>Track all your orders in one dashboard</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Shop Name</label>
+        <input class="form-input" id="r-shop" type="text" placeholder="e.g. Kala Studio" autocomplete="organization">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Instagram Handle</label>
+        <input class="form-input" id="r-handle" type="text" placeholder="@yourbrand">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="r-email" type="email" placeholder="shop@email.com" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="pw-wrap">
+          <input class="form-input" id="r-password" type="password" placeholder="Min. 6 characters" autocomplete="new-password">
+          <button class="pw-toggle" onclick="togglePw('r-password',this)">Show</button>
+        </div>
+      </div>
+      <button class="submit-btn" id="register-btn" onclick="register()">Create My Shop</button>
+    </div>
+
+    <div class="switch-link" id="switch-link">
+      New to Oryx? <a onclick="setMode('register')">Create your shop →</a>
+    </div>
+  </div>
+</div>
+
+<script>
+let mode = 'login';
+
+// Redirect if already a seller
+const stored = localStorage.getItem('oryx_user');
+if (stored) {
+  try {
+    const u = JSON.parse(stored);
+    if (u.role === 'seller') location.href = '/seller';
+  } catch(e) { localStorage.clear(); }
+}
+
+// Check URL param to auto-open register
+if (new URLSearchParams(location.search).get('register') === '1') setMode('register');
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('btn-login').classList.toggle('active', m === 'login');
+  document.getElementById('btn-register').classList.toggle('active', m === 'register');
+  document.getElementById('login-form').style.display = m === 'login' ? 'block' : 'none';
+  document.getElementById('register-form').style.display = m === 'register' ? 'block' : 'none';
+  document.getElementById('switch-link').innerHTML = m === 'login'
+    ? 'New to Oryx? <a onclick="setMode(\'register\')">Create your shop →</a>'
+    : 'Already have a shop? <a onclick="setMode(\'login\')">Sign in</a>';
+  document.getElementById('form-error').style.display = 'none';
+}
+
+function togglePw(id, btn) {
+  const inp = document.getElementById(id);
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  btn.textContent = inp.type === 'password' ? 'Show' : 'Hide';
+}
+
+async function login() {
+  const email = document.getElementById('l-email').value.trim();
+  const password = document.getElementById('l-password').value;
+  if (!email || !password) return showErr('Please enter your email and password.');
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Signing in…';
+  try {
+    const res = await fetch('/api/auth/seller/login', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    localStorage.setItem('oryx_token', data.token);
+    localStorage.setItem('oryx_user', JSON.stringify(data.user));
+    location.href = '/seller';
+  } catch(e) {
+    showErr(e.message);
+    btn.disabled = false; btn.textContent = 'Sign In to Shop';
+  }
+}
+
+async function register() {
+  const shop_name = document.getElementById('r-shop').value.trim();
+  const instagram_handle = document.getElementById('r-handle').value.trim();
+  const email = document.getElementById('r-email').value.trim();
+  const password = document.getElementById('r-password').value;
+  if (!shop_name || !email || !password) return showErr('Shop name, email and password are required.');
+  const btn = document.getElementById('register-btn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Creating shop…';
+  try {
+    const res = await fetch('/api/auth/seller/register', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ shop_name, instagram_handle, email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    localStorage.setItem('oryx_token', data.token);
+    localStorage.setItem('oryx_user', JSON.stringify(data.user));
+    location.href = '/seller';
+  } catch(e) {
+    showErr(e.message);
+    btn.disabled = false; btn.textContent = 'Create My Shop';
+  }
+}
+
+function showErr(msg) {
+  const el = document.getElementById('form-error');
+  el.textContent = msg; el.style.display = 'block';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') mode === 'login' ? login() : register();
+});
+</script>
+</body>
+</html>
